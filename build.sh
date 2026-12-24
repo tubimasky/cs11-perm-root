@@ -11,6 +11,9 @@ PLATFORM="${ANDROID_JAR:-$SDK/platforms/android-33/android.jar}"
 BUILD="$DIR/build"
 OUT_APK="${OUT_APK:-$DIR/CS11PermRoot.apk}"
 KEYSTORE="${KEYSTORE:-$DIR/debug.keystore}"
+KEYSTORE_PASS="${KEYSTORE_PASS:-android}"
+KEY_ALIAS="${KEY_ALIAS:-cs11debug}"
+KEY_PASS="${KEY_PASS:-$KEYSTORE_PASS}"
 
 fail() {
   echo "ERROR: $*" >&2
@@ -66,9 +69,9 @@ javac --release 8 \
 if [ ! -f "$KEYSTORE" ]; then
   keytool -genkeypair \
     -keystore "$KEYSTORE" \
-    -storepass android \
-    -keypass android \
-    -alias cs11debug \
+    -storepass "$KEYSTORE_PASS" \
+    -keypass "$KEY_PASS" \
+    -alias "$KEY_ALIAS" \
     -keyalg RSA \
     -keysize 2048 \
     -validity 10000 \
@@ -78,9 +81,9 @@ fi
 # 7. 仅使用 v1 JAR 签名：Android 4.4.3 不认识 v2/v3
 "$BT/apksigner" sign \
   --ks "$KEYSTORE" \
-  --ks-pass pass:android \
-  --key-pass pass:android \
-  --ks-key-alias cs11debug \
+  --ks-pass "pass:$KEYSTORE_PASS" \
+  --key-pass "pass:$KEY_PASS" \
+  --ks-key-alias "$KEY_ALIAS" \
   --v1-signing-enabled true \
   --v2-signing-enabled false \
   --v3-signing-enabled false \

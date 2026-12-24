@@ -331,15 +331,43 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"   # 或 ANDROID_SDK_ROOT
 | `BUILD_TOOLS` | `$SDK/build-tools/34.0.0` | build-tools 目录 |
 | `ANDROID_JAR` | `$SDK/platforms/android-33/android.jar` | 编译用 `android.jar` |
 | `KEYSTORE` | `$DIR/debug.keystore` | 签名 keystore；不存在时自动生成调试密钥 |
+| `KEYSTORE_PASS` | `android` | keystore 口令 |
+| `KEY_ALIAS` | `cs11debug` | 签名 key 别名 |
+| `KEY_PASS` | 同 `KEYSTORE_PASS` | key 口令 |
 | `OUT_APK` | `$DIR/CS11PermRoot.apk` | 输出 APK 路径 |
 
 说明：
 
 - 项目不使用 Gradle / AndroidX，只有 `javac + aapt2 + d8 + zipalign + apksigner`，保持对 API 19 的兼容和极小体积；
-- `debug.keystore` 只是本地调试签名，**不要提交到 Git**。脚本使用固定调试口令与别名，`KEYSTORE` 仅改变文件路径。请勿将正式签名密钥传给此脚本；签名变化会导致无法覆盖安装；
+- `debug.keystore` 只是本地调试签名，**不要提交到 Git**。未配置签名密钥时，脚本会自动生成临时调试密钥；签名变化会导致无法覆盖安装；
 - APK 使用 v1 签名：Android 4.4.3 不认识 v2/v3 签名；
 - `AndroidManifest.xml` 里 `minSdkVersion` / `targetSdkVersion` 都是 19。`INTERNET` 权限是 Android 4.4 上 `NetworkInterface.getNetworkInterfaces()` 读取本机 IP 所必需的，应用本身不发起网络请求；不申请任何开机自启权限；
 - `Build.CPU_ABI` 是 API 21 之前的字段，代码中为了 API 19 兼容仍在使用。
+
+### GitHub Actions 发布
+
+`.github/workflows/release.yml` 会在推送 `v*` 标签或手动触发时构建 APK，并创建 GitHub Release，上传：
+
+- `RootAssistant-v<versionName>.apk`
+- `SHA256SUMS.txt`
+
+如需使用固定的正式签名密钥，在仓库 Secrets 中配置：
+
+| Secret | 说明 |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | keystore 文件的 base64 |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore 口令 |
+| `ANDROID_KEY_ALIAS` | key 别名 |
+| `ANDROID_KEY_PASSWORD` | key 口令 |
+
+未配置 `ANDROID_KEYSTORE_BASE64` 时，工作流会回退到每次临时生成的调试密钥，并在 Actions 日志中给出 warning。
+
+发布示例：
+
+```bash
+git tag v3.9
+git push origin v3.9
+```
 
 ---
 
