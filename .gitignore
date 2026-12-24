@@ -1,0 +1,46 @@
+# 构建产物
+/build/
+*.apk
+*.idsig
+*.aab
+*.apks
+*.class
+*.dex
+/dist/
+/icon_preview.png
+
+# 本地签名密钥（不要提交）
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pk8
+*.key
+*.pem
+*.p8
+keystore.properties
+signing.properties
+.env
+.env.*
+!.env.example
+
+# 日志与临时文件
+/logs/
+*.log
+.DS_Store
+
+# IDE / 本地配置
+.idea/
+.gradle/
+local.properties
+*.iml
+
+# 只跟踪已列出的 SuperSU 文件，其他 APK 仍忽略
+/assets/*
+!/assets/supersu/
+/assets/supersu/*
+!/assets/supersu/README.md
+!/assets/supersu/Superuser.apk
+!/assets/supersu/su
+!/assets/supersu/supolicy
+!/assets/supersu/libsupol.so
